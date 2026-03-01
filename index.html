@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EL PATRÓN | Obrador Artesano Sabadell</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --gold: #FFD700; 
+            --gold-dark: #b89b00;
+            --black: #050505; 
+            --glass: rgba(18, 18, 18, 0.85); 
+            --accent: #FF4500;
+            --border: rgba(255, 215, 0, 0.25);
+        }
+
+        * { box-sizing: border-box; transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1); }
+        body { 
+            margin: 0; font-family: 'Montserrat', sans-serif; 
+            background: var(--black); color: white; overflow-x: hidden; 
+            line-height: 1.6;
+        }
+
+        /* FONDO DINÁMICO */
+        .site-bg {
+            position: fixed; inset: 0;
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.94)), 
+                        url('https://images.unsplash.com/photo-1518057111178-44a106bad636?q=80&w=2000&auto=format&fit=crop');
+            background-size: cover; background-position: center; z-index: -1;
+            transform: scale(1.1);
+        }
+
+        /* PRECARGADOR */
+        #loader {
+            position: fixed; inset: 0; background: var(--black); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .molino { 
+            width: 90px; height: 90px; border: 2px solid var(--gold); 
+            border-top-color: transparent; border-radius: 50%; 
+            animation: spin 0.8s infinite linear; 
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* NAVEGACIÓN */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 6%; background: rgba(5, 5, 5, 0.95); backdrop-filter: blur(25px);
+            position: sticky; top: 0; z-index: 2000; border-bottom: 1px solid var(--border);
+        }
+        .logo { font-family: 'Bebas Neue'; font-size: 2.5rem; color: var(--gold); line-height: 0.8; cursor: pointer; }
+        .logo span { display: block; font-size: 0.75rem; color: #aaa; letter-spacing: 6px; margin-top: 5px; }
+        .nav-links a { 
+            color: #ddd; text-decoration: none; font-family: 'Bebas Neue'; 
+            font-size: 1.4rem; margin-left: 30px; cursor: pointer;
+        }
+
+        /* PÁGINAS */
+        .page { display: none; min-height: 100vh; padding: 60px 8%; animation: pageFade 0.7s ease; }
+        .page.active { display: block; }
+        @keyframes pageFade { from { opacity: 0; } to { opacity: 1; } }
+
+        /* GRID */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 40px; margin-top: 50px; }
+        .card { 
+            background: var(--glass); border-radius: 24px; overflow: hidden; 
+            border: 1px solid var(--border); cursor: pointer;
+        }
+        .card:hover { transform: translateY(-12px); border-color: var(--gold); }
+        .card-img { height: 260px; background-size: cover; background-position: center; }
+        .card-info { padding: 30px; }
+        .card-info h3 { font-family: 'Bebas Neue'; font-size: 2.2rem; margin: 0; color: var(--gold); }
+
+        /* MODAL */
+        .modal {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 3000;
+            display: none; justify-content: center; align-items: center; padding: 20px;
+        }
+        .modal-content {
+            background: #111; max-width: 1000px; width: 100%; border-radius: 30px;
+            display: grid; grid-template-columns: 1fr 1.2fr; overflow: hidden; border: 1px solid var(--gold);
+        }
+        @media (max-width: 850px) { .modal-content { grid-template-columns: 1fr; } }
+        .modal-data { padding: 50px; position: relative; }
+        .close-btn { position: absolute; top: 20px; right: 25px; font-size: 2.5rem; cursor: pointer; color: var(--gold); }
+
+        /* CÍRCULOS DE INTOLERANCIAS */
+        .allergen-row { display: flex; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        .allergen-circle {
+            width: 45px; height: 45px; border-radius: 50%; border: 1px solid var(--gold);
+            display: flex; justify-content: center; align-items: center;
+            background: rgba(255, 215, 0, 0.1); color: var(--gold);
+        }
+        .allergen-desc { font-size: 0.8rem; color: #888; margin-bottom: 25px; font-style: italic; }
+
+        /* BOTONES */
+        .btn-gold { 
+            background: linear-gradient(135deg, var(--gold), var(--gold-dark)); 
+            color: black; border: none; padding: 18px 40px; font-family: 'Bebas Neue'; 
+            font-size: 1.6rem; cursor: pointer; border-radius: 12px; font-weight: bold;
+        }
+
+        /* HORECA & OTROS */
+        .horeca-container { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding: 60px; border: 1px solid var(--border); border-radius: 40px; }
+        .form-pro { background: var(--gold); padding: 40px; border-radius: 25px; color: black; }
+        .form-pro input, .form-pro select, .form-pro textarea { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 8px; border: 1px solid rgba(0,0,0,0.2); }
+        
+        .checkout-box { max-width: 550px; margin: auto; background: var(--glass); padding: 50px; border-radius: 30px; border: 1px solid var(--border); }
+        .step { padding: 20px; border-left: 2px solid #222; margin-left: 25px; position: relative; }
+        .step.active { border-color: var(--gold); color: white; }
+        .step.active::before { content: ''; position: absolute; left: -10px; top: 24px; width: 18px; height: 18px; background: var(--gold); border-radius: 50%; }
+    </style>
+</head>
+<body>
+
+    <div class="site-bg"></div>
+    <div id="loader"><div class="molino"></div></div>
+
+    <nav>
+        <div class="logo" onclick="showPage('home')">EL PATRÓN<span>SABADELL · OBRADOR</span></div>
+        <div class="nav-links">
+            <a onclick="showPage('tienda')">TIENDA</a>
+            <a onclick="showPage('horeca')">HOSTELERÍA</a>
+            <a onclick="showPage('empresa')">NOSOTROS</a>
+            <a onclick="showPage('carrito')" style="position:relative; margin-left: 30px;">
+                <i data-lucide="shopping-bag" color="#FFD700" size="28"></i>
+                <span id="cart-count" style="position:absolute; top:-8px; right:-12px; background:var(--gold); color:black; font-size:0.75rem; padding:3px 7px; border-radius:50%; font-weight:900;">0</span>
+            </a>
+        </div>
+    </nav>
+
+    <div id="home" class="page active">
+        <div style="height:70vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+            <h1 class="bebas" style="font-size: 10rem; line-height:0.75;">NI<span style="color:var(--gold);">X</span>TAMAL</h1>
+            <p style="letter-spacing:10px;">OBRADOR ARTESANO DE ALTA CALIDAD</p>
+            <button class="btn-gold" style="margin-top:40px;" onclick="showPage('tienda')">VER CARTA</button>
+        </div>
+    </div>
+
+    <div id="tienda" class="page">
+        <h2 class="bebas" style="font-size: 5rem; text-align:center;">NUESTROS PRODUCTOS</h2>
+        <div class="grid" id="product-grid"></div>
+    </div>
+
+    <div id="horeca" class="page">
+        <div class="horeca-container">
+            <div>
+                <h2 class="bebas" style="font-size: 4rem; color: var(--gold);">CANAL HORECA</h2>
+                <p>Servicio exclusivo para restaurantes y hostelería. Muestras gratuitas en Sabadell y alrededores.</p>
+                <ul style="list-style: none; padding: 0;">
+                    <li><i data-lucide="check" color="#FFD700"></i> Tortillas personalizadas</li>
+                    <li><i data-lucide="check" color="#FFD700"></i> Masa fresca diaria</li>
+                </ul>
+            </div>
+            <div class="form-pro">
+                <h3 class="bebas">SOLICITAR MUESTRAS</h3>
+                <input type="text" placeholder="Restaurante">
+                <input type="text" placeholder="CIF">
+                <input type="email" placeholder="Email">
+                <textarea placeholder="Necesidades..." rows="4"></textarea>
+                <button style="width:100%; background:black; color:white; padding:15px; border:none; font-family:'Bebas Neue'; font-size:1.5rem; cursor:pointer;" onclick="alert('Enviado')">SOLICITAR ALTA</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="empresa" class="page">
+        <div class="empresa-content">
+            <h2 class="bebas" style="font-size: 4rem; color: var(--gold);">TRADICIÓN EN PIEDRA</h2>
+            <p>Molemos diariamente con piedra volcánica para preservar el alma del maíz.</p>
+        </div>
+    </div>
+
+    <div id="carrito" class="page">
+        <div class="checkout-box">
+            <h2 class="bebas" style="font-size: 3rem;">TU PEDIDO</h2>
+            <div id="cart-list" style="margin:20px 0;"></div>
+            <div class="bebas" style="font-size: 2.5rem; display:flex; justify-content:space-between;">
+                <span>TOTAL:</span> <span id="total-val" style="color:var(--gold);">0.00€</span>
+            </div>
+            <button class="btn-gold" style="width:100%; margin-top:30px;" onclick="startTracking()">PAGAR</button>
+            <div id="tracking-ui" style="display:none; margin-top:40px;">
+                <div class="step active">CONFIRMADO</div>
+                <div class="step">MOLIENDO</div>
+                <div class="step">EN RUTA</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div id="m-img" style="background-size:cover; background-position:center;"></div>
+            <div class="modal-data">
+                <span class="close-btn" onclick="closeModal()">&times;</span>
+                <h2 id="m-title" class="bebas" style="font-size: 3.5rem; color: var(--gold); margin:0;"></h2>
+                
+                <div class="allergen-row" id="m-circles"></div>
+                <p id="m-int-desc" class="allergen-desc"></p>
+
+                <div style="margin:25px 0;">
+                    <h4 class="bebas" style="color:var(--gold); margin:0;">INGREDIENTES</h4>
+                    <p id="m-ing" style="font-size:0.95rem; color:#bbb;"></p>
+                </div>
+                <div style="margin:25px 0;">
+                    <h4 class="bebas" style="color:var(--gold); margin:0;">ELABORACIÓN</h4>
+                    <p id="m-prep" style="font-size:0.95rem; color:#bbb;"></p>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:30px;">
+                    <h3 id="m-price" style="font-size:2.5rem; margin:0;"></h3>
+                    <button class="btn-gold" id="m-add-btn">AÑADIR</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productos = [
+            { 
+                id: 1, nom: "Tortilla Blanca (500g)", pre: 4.50, 
+                img: "https://images.unsplash.com/photo-1552332386-f8dd00dc2f85?w=600",
+                ing: "Maíz blanco, agua, cal.", prep: "Molienda en piedra volcánica.",
+                int: ["gluten-free", "milk-off", "leaf"], // Identificadores para iconos
+                desc: "Certificado Sin Gluten, Sin Lactosa y 100% Vegano."
+            },
+            { 
+                id: 2, nom: "Totopos Artesanos", pre: 3.90, 
+                img: "https://images.unsplash.com/photo-1613514785940-daed07799d9b?w=600",
+                ing: "Maíz, aceite girasol.", prep: "Fritura lenta artesanal.",
+                int: ["gluten-free", "leaf"],
+                desc: "Apto para Celíacos y Dietas Veganas."
+            },
+            { 
+                id: 3, nom: "Tortilla Azul Criolla", pre: 5.50, 
+                img: "https://images.unsplash.com/photo-1599307767316-776533bb941c?w=600",
+                ing: "Maíz azul puro.", prep: "Nixtamalización de 12 horas.",
+                int: ["gluten-free", "leaf"],
+                desc: "Sin trazas de trigo, 100% natural."
+            },
+            { 
+                id: 4, nom: "Salsa Macha", pre: 6.90, 
+                img: "https://images.unsplash.com/photo-1601050638914-0610e2fbbd11?w=600",
+                ing: "Chiles, cacahuete, aceite.", prep: "Emulsión manual.",
+                int: ["nut", "gluten-free"],
+                desc: "Contiene Frutos de cáscara. Sin Gluten."
+            }
+        ];
+
+        let cart = [];
+
+        window.onload = () => {
+            setTimeout(() => document.getElementById('loader').style.display = 'none', 1000);
+            const grid = document.getElementById('product-grid');
+            productos.forEach(p => {
+                grid.innerHTML += `<div class="card" onclick="openModal(${p.id})">
+                    <div class="card-img" style="background-image: url('${p.img}')"></div>
+                    <div class="card-info"><h3>${p.nom}</h3><span>${p.pre.toFixed(2)}€</span></div>
+                </div>`;
+            });
+            lucide.createIcons();
+        }
+
+        const iconMap = {
+            "gluten-free": "wheat-off",
+            "milk-off": "milk-off",
+            "leaf": "leaf",
+            "nut": "nut"
+        };
+
+        function openModal(id) {
+            const p = productos.find(x => x.id === id);
+            document.getElementById('m-img').style.backgroundImage = `url('${p.img}')`;
+            document.getElementById('m-title').innerText = p.nom;
+            document.getElementById('m-ing').innerText = p.ing;
+            document.getElementById('m-prep').innerText = p.prep;
+            document.getElementById('m-price').innerText = p.pre.toFixed(2) + "€";
+            document.getElementById('m-int-desc').innerText = "Información: " + p.desc;
+            
+            const circCont = document.getElementById('m-circles');
+            circCont.innerHTML = p.int.map(type => `
+                <div class="allergen-circle">
+                    <i data-lucide="${iconMap[type] || 'info'}" size="24"></i>
+                </div>
+            `).join('');
+
+            document.getElementById('m-add-btn').onclick = () => { addToCart(p); closeModal(); };
+            document.getElementById('modal').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+        function addToCart(p) {
+            cart.push(p);
+            document.getElementById('cart-count').innerText = cart.length;
+            updateCart();
+        }
+
+        function updateCart() {
+            const list = document.getElementById('cart-list');
+            list.innerHTML = cart.map(i => `<div style="display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #222;"><span>${i.nom}</span><span>${i.pre.toFixed(2)}€</span></div>`).join('');
+            const total = cart.reduce((acc, v) => acc + v.pre, 0);
+            document.getElementById('total-val').innerText = total.toFixed(2) + "€";
+        }
+
+        function showPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        function startTracking() {
+            if(cart.length === 0) return;
+            document.getElementById('tracking-ui').style.display = 'block';
+            alert("Pedido confirmado");
+        }
+    </script>
+</body>
+</html>
